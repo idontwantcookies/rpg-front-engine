@@ -19,7 +19,8 @@ export function folhaDeEstilo(campanha: Campanha, categorias = campanha.categori
     if (new RegExp(`(\\.|--f-)${id}(?![\\w-])`).test(base)) throw new ErroNaWiki(`campanha.yml: a categoria não pode se chamar ${id}, que é um nome usado pela folha de estilo`);
   }
   // As cores do grafo também são lidas pelo nome, nos nós de duas cores.
-  const doGrafo = categorias.length ? `.grafo{${categorias.map((c) => `--f-${c.id}:${c.grafo}`).join(";")}}\n` : "";
+  const noGrafo = categorias.filter((c) => c.grafo);
+  const doGrafo = noGrafo.length ? `.grafo{${noGrafo.map((c) => `--f-${c.id}:${c.grafo}`).join(";")}}\n` : "";
   return base.replace("/* categorias */\n", () => visual(":root", campanha)
-    + categorias.map((c) => `${visual(`.${c.id}`, c)}.f-${c.id}{--c1:${c.grafo}}\n`).join("") + doGrafo) + doSistema.trimStart();
+    + categorias.map((c) => visual(`.${c.id}`, c) + (c.grafo ? `.f-${c.id}{--c1:${c.grafo}}\n` : "")).join("") + doGrafo) + doSistema.trimStart();
 }

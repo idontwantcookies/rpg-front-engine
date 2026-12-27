@@ -209,13 +209,14 @@ td:first-child{font-weight:700}
 .origens{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:26px}
 .origens article{display:flex;flex-direction:column;background:var(--folha);border:2px solid var(--campo);outline:1px solid var(--ouro);outline-offset:3px}
 .origens h4{margin:0;padding:16px 20px;background:linear-gradient(120deg,var(--campo2),var(--campo) 60%);color:#fff;font:400 24px/1.12 var(--titulo)}
-.origens h4 small{display:block;margin-top:5px;font:700 15px/1.2 "Alegreya Sans",sans-serif;color:var(--ouro)}
+.origens h4 small{display:block;margin-top:5px;font:700 15px/1.2 "Alegreya Sans",sans-serif;color:#fff}
 .origens h4 a{color:#fff}
 .origens p{margin:0;padding:16px 20px 18px}
 .origens p+p{margin-top:auto;border-top:1px solid var(--fio)}
+/* Seção e ficha sem categoria: pedra, para não se confundir com nenhuma delas */
+.guia section.neutra,.origens article.neutra{--campo:#655f55;--campo2:#8a8273;--fundo:#3a362f}
 /* Ficha com todas as partes nomeadas: uma logo abaixo da outra, e a sobra fica no pé */
 .origens p:first-of-type:has(>b)~p{margin-top:0}
-body:not(.guia) .origens h4 small{color:#fff}
 .origens p b{display:block;font-size:16px;color:light-dark(var(--campo),var(--ouro))}
 
 /* Busca */

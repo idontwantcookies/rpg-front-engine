@@ -120,7 +120,8 @@ export function grafoDasMissoes(w: Wiki, mapa: MapaDeMissoes): Grafo {
 }
 
 /** Onde cada categoria se junta, de 0 a 1. As que não dizem ficam em volta do centro, que é de quem não tem categoria. */
-function cantos({ categorias }: Campanha): Map<string, [number, number]> {
+function cantos(campanha: Campanha): Map<string, [number, number]> {
+  const categorias = campanha.categorias.filter((c) => c.grafo);
   return new Map([[NEUTRA, [0.5, 0.5]], ...categorias.map(({ id, canto }, i): [string, [number, number]] => {
     const volta = (i / categorias.length) * 2 * Math.PI;
     return [id, canto ? [canto.x / 100, canto.y / 100] : [0.5 + 0.4 * Math.cos(volta), 0.5 + 0.4 * Math.sin(volta)]];

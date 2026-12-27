@@ -73,8 +73,8 @@ export const Categoria = z.strictObject({
   textura: Textura.optional(),
   /** Partículas do cabeçalho, desenhadas em navegador.ts. */
   efeito: Efeito.optional(),
-  /** Cor no grafo e nos filtros dele. */
-  grafo: Cor,
+  /** Cor no grafo e nos filtros dele. Sem ela, a categoria só dá cor às seções e aos cartões com o nome dela. */
+  grafo: Cor.optional(),
   /** Onde os personagens dela se juntam no grafo, em porcentagem. Sem ele, a posição é calculada. */
   canto: ponto.optional(),
 });

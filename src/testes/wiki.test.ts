@@ -234,11 +234,12 @@ test("cartão, cena e busca do exemplo, página por página", () => {
 
 test("tabela com a coluna Só para o mestre vira fichas, com selo, cor da seção e sem célula vazia", async () => {
   const { nome, id } = exemplo.w.campanha.categorias[0]!;
-  const tabela = `\n\n## ${nome}\n\n| Grupo | O que se sabe | Só para o mestre |\n| --- | --- | --- |\n| Remadores (proposta) | Remam | Mentem |\n| Faroleiros | Vigiam | |\n`;
+  const tabela = `\n\n## ${nome}\n\n| Grupo | O que se sabe | Só para o mestre |\n| --- | --- | --- |\n| Remadores (proposta) | Remam | Mentem |\n| Faroleiros | Vigiam | |\n\n## Outros\n\n| Grupo | Só para o mestre |\n| --- | --- |\n| Andarilhos | Somem |\n`;
   await variante({ "mestre/sociedades/guilda-dos-relojoeiros.md": (t) => t + tabela }, ({ paginas }) => {
     const html = paginas.get("guilda-dos-relojoeiros.html")!;
     assert(html.includes(`<article class="${id}"><h4>Remadores<small>Proposta</small></h4><p><b>O que se sabe</b>Remam</p><p><b>Só para o mestre</b>Mentem</p></article>`));
     assert(html.includes(`<article class="${id}"><h4>Faroleiros</h4><p><b>O que se sabe</b>Vigiam</p></article>`));
+    assert(html.includes('<article class="neutra"><h4>Andarilhos</h4>'));
   });
 });
 
@@ -314,6 +315,17 @@ test("categorias vêm de campanha.yml: classes, efeitos, cores do grafo e do gui
   assert(guia.includes('<section class="engrenagem"><h3>Oficina'));
   assert(guia.includes('<section class="mare"><h3>Mar'));
   assert(!/chama|sino|cais\{/.test(/<style>[\s\S]*<\/style>/.exec(guia)![0].replace(/--t-chamas/g, "")), "o guia só leva as categorias que usa");
+});
+
+test("categoria sem cor de grafo dá cor às seções e fica fora do grafo, e página não pode usá-la", async () => {
+  const nova = (t: string) => t.replace("  - { id: cais", '  - { id: vela, nome: Velas, cores: { campo: "#111111", campo2: "#222222", fundo: "#000000" } }\n  - { id: cais');
+  const { w, paginas } = await variante({ [CAMPANHA]: nova });
+  assert(!paginas.get("grafo.html")!.includes("vela"));
+  const guia = readFileSync(join(EXEMPLO, "jogadores/guia.md"), "utf8").replace("### Mar", "### Velas");
+  const html = htmlDoGuia(w, guia);
+  assert(html.includes('<section class="vela"><h3>Velas') && html.includes(".vela{--campo:#111111"));
+  assert(!html.includes("undefined"));
+  await assert.rejects(variante({ [CAMPANHA]: nova, "mestre/pessoas/zulmira-sal.md": (t) => t.replace("categoria: mare", "categoria: vela") }), /a categoria vela precisa da cor grafo/);
 });
 
 test("campanha sem categorias gera tudo com o visual da wiki", async () => {

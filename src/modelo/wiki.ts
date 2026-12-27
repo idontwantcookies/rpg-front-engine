@@ -212,7 +212,10 @@ export class Wiki {
       ["campanha.yml", [...(corSemCategoria ? [corSemCategoria] : []), ...Object.values(coresPorPai)]],
     ];
     for (const [de, lista] of citadas) {
-      for (const id of lista) if (!ids.includes(id)) throw new ErroNaWiki(`${de}: a categoria ${id} não está na lista de campanha.yml`);
+      for (const id of lista) {
+        if (!ids.includes(id)) throw new ErroNaWiki(`${de}: a categoria ${id} não está na lista de campanha.yml`);
+        if (!categorias.find((c) => c.id === id)!.grafo) throw new ErroNaWiki(`${de}: a categoria ${id} precisa da cor grafo em campanha.yml`);
+      }
     }
   }
 

@@ -4,6 +4,7 @@
  */
 import { marked, type Token, type Tokens } from "marked";
 import { type Cartao, Componentes, escapar, fichasDeTexto, folha, type Secao } from "./componentes.ts";
+import { NEUTRA } from "./modelo/esquemas.ts";
 import { LINK, type Pagina } from "./modelo/pagina.ts";
 import { ErroNaWiki } from "./modelo/wiki.ts";
 
@@ -175,11 +176,11 @@ export class Corpo extends Componentes {
   /**
    * Tabela com a coluna "Só para o mestre" vira fichas de texto, de qualquer tamanho: uma parte por coluna,
    * sem as células vazias. O que vem entre parênteses no fim do nome vira o selo, e a seção com o nome
-   * de uma categoria dá a cor, como no guia dos jogadores.
+   * de uma categoria dá a cor, como no guia dos jogadores; as outras ficam na cor neutra.
    */
   #comSegredo(t: Tokens.Table, secao: string): string | undefined {
     if (!t.header.some((c) => c.text === "Só para o mestre")) return undefined;
-    const categoria = this.w.campanha.categorias.find((c) => c.nome === secao)?.id;
+    const categoria = this.w.campanha.categorias.find((c) => c.nome === secao)?.id ?? NEUTRA;
     return fichasDeTexto(t.rows.map((linha) => {
       const [, nome, selo] = /^(.*?)(?: \(([^()]*)\))?$/.exec(inline(linha[0]!.text))!;
       const partes = linha.slice(1).map((c, i) => ({ titulo: inline(t.header[i + 1]!.text), html: inline(c.text) }));

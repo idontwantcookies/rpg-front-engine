@@ -191,7 +191,7 @@ class Desenho extends Corpo {
 
   /** Página do grafo: os dois mapas, com filtro por ato e categoria feito no navegador. */
   grafo(): string {
-    const { categorias } = this.w.campanha;
+    const categorias = this.w.campanha.categorias.filter((c) => c.grafo);
     const botoes = (campo: string, opcoes: (readonly [string | number, string])[]) => opcoes.map(([v, nome]) =>
       `<button type="button" class="filtro ${campo === "cor" ? `f-${v}` : ""}" data-${campo}="${v}" aria-pressed="true">${nome}</button>`).join("");
     return `<article id="grafo" class="grafo neutra"><header class="titulo"><div class="placa"><h1>Grafo da campanha</h1>`
