@@ -1,0 +1,10 @@
+tipo: cena
+situacao: proposta
+personagens:
+  - slug: zumbido
+    acao: In the center, it peeks out of the cracked bell.
+  - slug: nilda-corda
+    acao: Below, she offers a small warm lamp.
+texto: |
+  Inside a tall belfry, dust floats in the midday light around a huge cracked bronze bell.
+enquadramento: Vertical 2:3, seen from below.

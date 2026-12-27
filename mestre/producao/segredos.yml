@@ -1,0 +1,25 @@
+# O guia dos jogadores não pode citar nada disto. A geração falha se citar.
+# O nome completo de toda pessoa, missão e artefato já é proibido sozinho; para liberar um, ponha o slug em `permitidos`.
+permitidos: []
+termos:
+  - ireena
+  - ismark
+  - madame eva
+  - von zarovich
+  - tatyana
+  - sergei
+  - vampir
+  - morto vivo
+  - mortos vivos
+  - reencarna
+  - pacto
+  - sunsword
+  - espada solar
+  - símbolo sagrado
+  - diário do conde
+  - relíquia
+  - leitura das cartas
+  - van richten
+  - rictavio
+  - casa da morte
+  - confronto final

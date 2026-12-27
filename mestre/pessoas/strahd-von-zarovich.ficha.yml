@@ -1,0 +1,17 @@
+situacao: proposta
+conferir: >-
+  Só estão aqui os números principais. Atributos, salvaguardas, perícias, resistências, magias,
+  dano dos ataques, ações lendárias e ações de covil devem ser copiados do livro da aventura.
+tamanho: médio
+tipo: morto-vivo
+ca: { valor: 16 }
+pv: { valor: 144 }
+nd: 15
+caracteristicas:
+  - { nome: Regeneração, texto: "Recupera vida a cada turno, a menos que o sol ou a água corrente o impeçam. Conferir a quantidade e as condições no livro." }
+  - { nome: Fraquezas de vampiro, texto: "Sol, água corrente, estaca no caixão e casa em que não foi convidado. Conferir o efeito de cada uma." }
+mesa:
+  quer: Que Ireena o escolha.
+  fraqueza: Não resiste a uma boa conversa com quem não tem medo dele.
+  segredo: A culpa pela morte do irmão ainda o alcança.
+  gesto: Para de respirar no meio da frase, porque se esquece de fingir.

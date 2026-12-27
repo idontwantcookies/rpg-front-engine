@@ -1,0 +1,29 @@
+# Regras de arte das imagens, em inglês. Entram em todo prompt copiado "com as regras de estilo".
+arte: |
+  ART STYLE
+  Gothic horror illustration in oil paint, with visible brush strokes and soft edges in the shadows. Realistic proportions, restrained expressions, a quiet and uneasy mood. Original designs only: do not copy the look of any published book, film or game.
+cor: |
+  COLOR
+  Muted palette taken from the place: wet stone, pine green, old wood, bone and candlelight. One warm light source against cool gloom. Deep red only as a small accent. Keep faces and hands readable: the image is dark, not black.
+maos: |
+  HANDS
+  Each hand has four fingers and one thumb, in a natural position.
+personagem: |
+  CHARACTER
+  Respect the age, build and clothes in the description. Clothes are practical, for a cold mountain valley, with signs of wear. No sexualized poses, no gore.
+espirito: |
+  SPIRITS
+  A ghost keeps the clothes and posture it had in life. Its edges dissolve into fog, and the background shows faintly through it.
+artefato: |
+  ARTIFACTS
+  The object is solid, old and used. Magic appears only as light or as its effect on the air around it.
+enquadramento: |
+  FRAMING
+  Vertical 3:4, waist-up, one main character, with the background out of focus. No text, no logo, no watermark, no border.
+cena: |
+  This is a gothic horror scene, painted as a single moment of the story.
+objeto: |
+  This is a picture of a single object. No people and no hands.
+enquadramentoDoObjeto: |
+  FRAMING
+  Vertical 3:4, the whole object centered, with a simple background. No text, no logo, no watermark, no border.

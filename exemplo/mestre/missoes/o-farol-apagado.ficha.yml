@@ -1,0 +1,6 @@
+situacao: proposta
+tipos: [investigação, negociação]
+objetivo: Subir até a lanterna
+tensao: Dever contra verdade
+movimentos:
+  - { quando: Notar a rachadura na lente, movimento: Avaliar uma situação }

@@ -1,0 +1,38 @@
+# Missões que ainda não têm página própria. `pagina` é a página que abre ao clicar.
+nos:
+  leitura-das-cartas:
+    titulo: A leitura das cartas
+    pagina: madame-eva
+    cores: [vistani]
+    borda: obrigatoria
+    ato: 1
+    abre: [reliquia-roubada, jantar-no-castelo]
+    resumo: As cartas dizem onde estão os tesouros, o aliado e o lugar do confronto.
+  reliquia-roubada:
+    titulo: A relíquia roubada
+    pagina: vallaki
+    cores: [barovia]
+    ato: 2
+    ajuda: [confronto-final]
+    resumo: Sem ela, a igreja de Vallaki deixa de ser um abrigo.
+  jantar-no-castelo:
+    titulo: O jantar no castelo
+    pagina: castelo-ravenloft
+    cores: [mortos-vivos]
+    borda: gatilho
+    ato: 2
+    abre: [confronto-final]
+    resumo: O conde convida. O grupo pode recusar, uma vez.
+  confronto-final:
+    titulo: O confronto final
+    pagina: castelo-ravenloft
+    cores: [mortos-vivos]
+    borda: obrigatoria
+    ato: 3
+    resumo: No lugar que as cartas apontaram.
+# Cor, borda e ligações das missões que têm página.
+missoes:
+  levar-ireena-a-vallaki: { cores: [barovia], borda: obrigatoria, abre: [leitura-das-cartas, reliquia-roubada] }
+# Páginas que mostram no grafo cores diferentes das da categoria delas.
+personagens:
+  ireena-kolyana: [barovia, mortos-vivos]

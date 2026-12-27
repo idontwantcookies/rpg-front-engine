@@ -1,0 +1,21 @@
+{
+  "name": "rpg-front-engine",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "gerar": "node --disable-warning=ExperimentalWarning src/gerar.ts",
+    "prompt": "node src/prompt.ts",
+    "checar": "tsc && node --disable-warning=ExperimentalWarning --test src/testes/*.test.ts"
+  },
+  "dependencies": {
+    "marked": "^18.4.4",
+    "sharp": "^0.35.6",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}

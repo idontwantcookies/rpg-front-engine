@@ -1,0 +1,35 @@
+# O que é desta campanha. O código em src/ não conhece nenhum destes valores.
+nome: A Maldição de Strahd
+# Nome sob o qual o navegador guarda as marcas das fichas. Trocar apaga as marcas já feitas.
+chave: maldicao-de-strahd
+# Um dos sistemas de src/sistemas/: dnd5e ou avatar-legends.
+sistema: dnd5e
+abertura: A névoa se fecha atrás de vocês, e a estrada só segue em uma direção.
+# Partículas do fundo da abertura: folhas, brasas, bolhas ou vento. Opcional.
+efeitoDaAbertura: vento
+# Cores e textura da abertura, do grafo e das páginas sem categoria. Opcionais.
+cores: { campo: "#322f45", campo2: "#565073", fundo: "#191725" }
+textura: rajadas
+busca:
+  wiki: Wiki do mestre de A Maldição de Strahd. Contém segredos.
+  guia: Guia dos jogadores de A Maldição de Strahd, sem segredos.
+atos:
+  - { numero: 1, nome: A chegada }
+  - { numero: 2, nome: O vale }
+  - { numero: 3, nome: O castelo }
+# O grupo a que cada página pertence. Dá as cores da página e as do grafo.
+categorias:
+  - { id: barovia, nome: Baróvia, cores: { campo: "#3d4a3a", campo2: "#66785c", fundo: "#1e261d" }, textura: rajadas, efeito: vento, grafo: "#8fae7e", canto: { x: 25, y: 50 } }
+  - { id: vistani, nome: Vistani, cores: { campo: "#5a2f5c", campo2: "#8f5590", fundo: "#2f1631" }, textura: meandros, efeito: brasas, grafo: "#d59ad8", canto: { x: 50, y: 85 } }
+  - { id: mortos-vivos, nome: Mortos-vivos, cores: { campo: "#6b1420", campo2: "#9c2b38", fundo: "#33080e" }, textura: chamas, grafo: "#e0606e", canto: { x: 78, y: 35 } }
+# Seções do menu e da abertura. A página entra na primeira em que combina com todos os critérios.
+grupos:
+  - { id: mesa, titulo: A sua mesa, tipo: producao }
+  - { id: pessoa, titulo: Pessoas, tipo: pessoa }
+  - { id: missao, titulo: Missões, tipo: missao }
+  - { id: lugar, titulo: Lugares, tipo: lugar }
+  - { id: sociedade, titulo: Povos e grupos, tipo: sociedade }
+  - { id: artefato, titulo: Artefatos, tipo: artefato }
+  - { id: indice, titulo: Índices, tipo: indice }
+# Onde o mapa das missões começa.
+missaoInicial: levar-ireena-a-vallaki

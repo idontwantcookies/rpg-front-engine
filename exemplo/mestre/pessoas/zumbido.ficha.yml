@@ -1,0 +1,11 @@
+situacao: proposta
+nivel: menor
+treinamento: Espírito dos sinos
+impulso: Ficar aquecido
+principio: { nome: Curiosidade, valor: 2 }
+condicoes: [Culpado, Exausto]
+tecnicas:
+  - { nome: Badalada, efeito: todos perdem a próxima palavra }
+mesa:
+  quer: Companhia.
+  segredo: Não sabe devolver a chama.

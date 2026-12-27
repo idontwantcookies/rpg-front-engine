@@ -1,0 +1,9 @@
+situacao: proposta
+conferir: Os números e as magias dela estão no livro da aventura.
+tipo: humanoide (humana)
+tamanho: médio
+mesa:
+  quer: Ver o fim da história do vale.
+  fraqueza: Não mente para quem faz a pergunta certa.
+  segredo: Conhece o conde há mais tempo do que admite.
+  gesto: Responde antes de ouvir a pergunta inteira.

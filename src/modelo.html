@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>{{TITULO}}</title>
+<meta name="claude:search" content="{{BUSCA}}">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400&family=Federo&display=swap">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body class="wiki">
+<header class="barra"><button type="button" popovertarget="menu">Menu</button><a class="logo" href="index.html">{{CAMPANHA}}</a><button type="button" data-buscar>Buscar</button></header>
+<nav id="menu" class="menu" popover aria-label="Páginas da wiki"><a class="logo" href="index.html">{{CAMPANHA}}</a><button type="button" data-buscar>Buscar</button>{{MENU}}</nav>
+<script>
+{{SCRIPT_DO_MENU}}
+</script>
+<main>
+{{CONTEUDO}}
+</main>
+<dialog id="busca" aria-label="Buscar na wiki"><form method="dialog"><input type="search" placeholder="Nome, lugar ou trecho do texto" aria-label="Buscar" autocomplete="off"><button>Fechar</button></form><div role="list"></div></dialog>
+<aside id="previa" hidden></aside>
+<script src="navegador.js"></script>
+</body>
+</html>

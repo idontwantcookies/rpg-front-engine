@@ -1,0 +1,14 @@
+situacao: proposta
+conferir: >-
+  As dificuldades dos testes são sugestões desta wiki, e não números do livro. Conferir na aventura
+  o nível indicado para cada região e os encontros da estrada.
+objetivo: Chegar a Vallaki com Ireena viva e por vontade própria
+encontros:
+  - { quem: lobo, quantos: a escolher, nota: mais para dar medo do que para vencer }
+  - { quem: cria vampírica, quantos: 1, nota: "só se o grupo abrir o porão da igreja; é forte demais para começo de campanha" }
+testes:
+  - { quando: Convencer o padre a fazer o enterro, cd: 13, pericia: Carisma (Persuasão) }
+  - { quando: Notar que os lobos só acompanham, cd: 12, pericia: Sabedoria (Lidar com Animais) }
+  - { quando: Achar um lugar seguro para passar a noite, cd: 14, pericia: Sabedoria (Sobrevivência) }
+recompensa: A confiança de Ireena e de Ismark, e abrigo em Vallaki.
+depois: O conde passa a tratar o grupo como adversário, e não como visita.

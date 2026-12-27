@@ -1,0 +1,16 @@
+situacao: proposta
+conferir: >-
+  Usa os números do veterano do SRD 5.1. Conferir no livro da aventura se é essa a ficha indicada
+  para ele, e completar com as ações.
+tipo: humanoide (humano)
+tamanho: médio
+ca: { valor: 17, armadura: cota de talas }
+pv: { valor: 58, dados: 9d8 + 18 }
+deslocamento: 9 m
+atributos: { forca: 16, destreza: 13, constituicao: 14, inteligencia: 10, sabedoria: 11, carisma: 10 }
+nd: 3
+mesa:
+  quer: Tirar a irmã da vila.
+  fraqueza: Aceita qualquer acordo que prometa a segurança dela.
+  segredo: Tem medo de ser um líder pior que o pai.
+  gesto: Paga a bebida dos outros e esquece a própria.

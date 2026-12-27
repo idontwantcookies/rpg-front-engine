@@ -1,0 +1,11 @@
+situacao: proposta
+nivel: maior
+treinamento: Faroleiro
+impulso: Guardar a torre
+principio: { nome: Dever, valor: 2 }
+condicoes: [Culpado, Exausto]
+tecnicas:
+  - { nome: Clarão, efeito: cega por um instante quem olha para a lanterna }
+mesa:
+  quer: A chama de volta.
+  segredo: Dormiu na noite do sumiço.

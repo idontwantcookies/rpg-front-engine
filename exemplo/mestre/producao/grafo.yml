@@ -1,0 +1,8 @@
+nos:
+  tempestade: { titulo: A tempestade, pagina: missoes/final, cores: [mare, cais], borda: gatilho, resumo: "Missão sem página própria.", ato: 3 }
+missoes:
+  o-farol-apagado: { cores: [chama], borda: obrigatoria, ajuda: [o-sino-rachado] }
+  a-engrenagem-perdida: { cores: [engrenagem], abre: [o-sino-rachado] }
+  o-sino-rachado: { cores: [sino, chama], borda: obrigatoria, abre: [tempestade] }
+personagens:
+  zulmira-sal: [mare, cais]

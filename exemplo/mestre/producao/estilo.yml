@@ -1,0 +1,29 @@
+# Regras de estilo fictícias, curtas, só para os testes.
+arte: |
+  ART STYLE
+  Simple flat shapes with thick outlines.
+cor: |
+  COLOR
+  Few colors, chosen from the place.
+maos: |
+  HANDS
+  Four fingers and one thumb.
+personagem: |
+  CHARACTER
+  Respect the age in the description.
+espirito: |
+  SPIRITS
+  The body glows softly and has no outline.
+artefato: |
+  ARTIFACTS
+  The object is solid; the magic is only in the effect.
+enquadramento: |
+  FRAMING
+  Vertical 3:4, waist-up, one main character.
+cena: |
+  This is a scene with a flat painted background.
+objeto: |
+  This is a single object. No people.
+enquadramentoDoObjeto: |
+  FRAMING
+  Vertical 3:4, the whole object centered.

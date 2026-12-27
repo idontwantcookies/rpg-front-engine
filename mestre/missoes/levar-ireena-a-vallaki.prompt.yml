@@ -1,0 +1,10 @@
+tipo: cena
+situacao: proposta
+personagens:
+  - slug: ireena-kolyana
+    acao: In the center, she walks ahead with a lantern and looks back over her shoulder.
+  - slug: ismark-kolyanovich
+    acao: On the left, he walks with his hand on his sword and watches the trees.
+texto: |
+  A muddy road through a dark pine forest at dawn. Low fog covers the ground. Between the trees, a few pairs of animal eyes reflect the lantern. Far away and high up, the outline of a castle.
+enquadramento: Horizontal 3:2, wide shot at eye level.

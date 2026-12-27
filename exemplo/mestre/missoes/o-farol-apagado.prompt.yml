@@ -1,0 +1,10 @@
+tipo: cena
+situacao: proposta
+personagens:
+  - slug: teo-lamparim
+    acao: On the left, he blocks the door with his lantern.
+  - slug: nilda-corda
+    acao: On the right, she points at the dark tower.
+texto: |
+  A small boat lies stranded in the middle of a village square, under a dark lighthouse, at sunset.
+enquadramento: Horizontal 3:2, wide shot at eye level.

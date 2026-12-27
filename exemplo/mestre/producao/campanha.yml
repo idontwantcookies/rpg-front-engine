@@ -1,0 +1,32 @@
+nome: O Farol de Vidrana
+sistema: avatar-legends
+abertura: Campanha fictícia, usada só pelos testes.
+efeitoDaAbertura: folhas
+busca:
+  wiki: Wiki de uma campanha fictícia de RPG de mesa.
+  guia: Guia dos jogadores de uma campanha fictícia.
+atos:
+  - { numero: 1, nome: Parte 1 }
+  - { numero: 2, nome: Parte 2 }
+  - { numero: 3, nome: Parte 3 }
+categorias:
+  - { id: chama, nome: Chama, cores: { campo: "#8a3b12", campo2: "#c9641f", fundo: "#4f1f08" }, textura: chamas, efeito: brasas, grafo: "#ff9a4a", canto: { x: 20, y: 20 } }
+  - { id: engrenagem, nome: Oficina, cores: { campo: "#5b4a78", campo2: "#7f69a6", fundo: "#33284a" }, textura: meandros, grafo: "#b59be0", canto: { x: 80, y: 20 } }
+  - { id: mare, nome: Mar, cores: { campo: "#14606b", campo2: "#2391a0", fundo: "#0a3a42" }, textura: ondas, efeito: bolhas, grafo: "#4ad0e0" }
+  - { id: sino, nome: Sinos, efeito: vento, grafo: "#f2e6b0" }
+  - { id: cais, nome: Gente do cais, grafo: "#a0a7b5" }
+corSemCategoria: cais
+coresPorPai: { espiritos: sino }
+grupos:
+  - { id: guia, titulo: A campanha, tipo: indice }
+  - { id: pessoa, titulo: Personagens, tipo: pessoa, pai: pessoas }
+  - { id: npc, titulo: Gente do cais, tipo: pessoa, pai: outros-npcs, alfabetica: true }
+  - { id: espirito, titulo: Espíritos, tipo: pessoa, pai: espiritos }
+  - { id: missao, titulo: Missões da Parte 1, tipo: missao, ato: 1 }
+  - { id: missao-2, titulo: Outras missões, tipo: missao }
+  - { id: sociedade, titulo: Sociedades, tipo: sociedade }
+  - { id: lugar, titulo: Lugares, tipo: lugar }
+  - { id: artefato, titulo: Artefatos, tipo: artefato }
+  - { id: producao, titulo: Imagens, tipo: producao }
+missaoInicial: o-farol-apagado
+renomeadas: { lente-antiga: lente-de-sal }
