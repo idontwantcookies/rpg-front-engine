@@ -8,6 +8,7 @@ resumo: Um vale pequeno, cercado por uma névoa que não deixa ninguém sair.
 Páginas desta seção:
 
 - [[vila-de-barovia]]
+- [[igreja-da-vila]]
 - [[castelo-ravenloft]]
 - [[vallaki]]
 

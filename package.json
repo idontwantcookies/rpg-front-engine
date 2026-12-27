@@ -5,6 +5,8 @@
   "engines": { "node": ">=22.18" },
   "scripts": {
     "gerar": "node --disable-warning=ExperimentalWarning src/gerar.ts",
+    "mestre": "node --disable-warning=ExperimentalWarning src/servir.ts mestre",
+    "jogador": "node --disable-warning=ExperimentalWarning src/servir.ts jogador",
     "prompt": "node src/prompt.ts",
     "checar": "tsc && node --disable-warning=ExperimentalWarning --test src/testes/*.test.ts"
   },

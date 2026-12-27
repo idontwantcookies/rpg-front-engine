@@ -26,7 +26,7 @@ Leia `INDICE.md` primeiro (caminho, resumo e ligações de cada página) e abra 
 - Os campos aceitos em cada arquivo estão em `src/modelo/esquemas.ts`.
 
 ## Como escrever uma página
-- Topo: `titulo`, `tipo`, `resumo` e, quando houver, `pai`, `categoria`, `atos`, `ficha`, `relacoes`, `retrato`, `legenda`, `cena`, `elenco` (só quem tem retrato) e, em missão, `abre`.
+- Topo: `titulo`, `tipo`, `resumo` e, quando houver, `pai`, `categoria`, `atos`, `ficha`, `relacoes`, `retrato`, `legenda`, `cena`, `elenco` (só quem tem retrato), em missão `abre`, e em lugar `dentroDe` (o lugar em que este fica; `pai` é só o índice) e `posicao: { x, y }`, para um mapa futuro.
 - Links: `[[slug]]` ou `[[slug|outro texto]]`. Para o grafo: `[Grafo](grafo.html)`.
 - Não escreva navegação nem "Aparece em": o gerador faz os dois.
 - O visual sai da forma do texto, sem marca nenhuma (`src/corpo.ts`):
@@ -35,6 +35,8 @@ Leia `INDICE.md` primeiro (caminho, resumo e ligações de cada página) e abra 
   - tabela de duas colunas com oito linhas ou mais vira fichas de texto;
   - `- **Suporte: [[página]].** texto` ganha o retrato, se houver;
   - `- **Rótulo (proposta):** texto` vira uma lista de termos com o selo.
+- Imagem nova: o original em `originais/retratos` (cena em `originais/retratos/cenas`), em .png, .jpg ou .webp, com o nome usado em `retrato` ou `cena`; a geração reduz. Para trocar, apague antes a de `retratos/`.
+- Todos os personagens ficam em `mestre/pessoas/` e em um grupo só do menu: não separe os principais dos de missão, porque qualquer um pode voltar.
 - Página nova entra no índice dela e em `mestre/producao/ordem.yml`.
 - Os arquivos usam fim de linha LF.
 
@@ -49,4 +51,4 @@ Depois de mudar qualquer coisa:
     npm run gerar
     npm run checar
 
-Se o visual mudou, abra a página: `python -m http.server -d dist/mestre`. A geração para no primeiro erro e diz o arquivo; corrija a causa em vez de tirar a checagem.
+Se o visual mudou, veja a página com `npm run mestre`, que também refaz tudo a cada arquivo salvo; `npm run jogador` mostra só o guia. Os dois ficam ligados até alguém parar, então rode-os em segundo plano. A geração para no primeiro erro e diz o arquivo; corrija a causa em vez de tirar a checagem.

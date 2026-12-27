@@ -11,9 +11,28 @@ import { PromptDeCena, PromptDeObjeto, PromptDeRetrato, type Prompt } from "./pr
 /** Pasta da campanha: tem `mestre/`, `jogadores/` e `retratos/`. O código pode estar em outra. */
 export const RAIZ = join(import.meta.dirname, "../..");
 
+// As mensagens de campo errado saem em português.
+z.config(z.locales.pt());
+
 export class ErroNaWiki extends Error {}
 
-function validar<T extends z.ZodType>(esquema: T, dados: unknown, arquivo: string): z.infer<T> {
+/** O erro como aparece no terminal: o de conteúdo só diz o que corrigir; o do programa traz tudo. */
+export const explicar = (e: unknown): string => `ERRO: ${e instanceof ErroNaWiki ? e.message : e instanceof Error ? e.stack : e}`;
+
+/** Texto de um arquivo, igual em qualquer editor: sem a marca do começo e com o fim de linha do Unix. */
+export function lerTexto(arquivo: string): string {
+  if (!existsSync(arquivo)) throw new ErroNaWiki(`falta o arquivo ${arquivo}`);
+  return readFileSync(arquivo, "utf8").replace(/^\uFEFF/, "").replaceAll("\r\n", "\n");
+}
+
+/** YAML com o nome do arquivo no erro. */
+export function lerYaml(texto: string, arquivo: string): unknown {
+  try { return parse(texto); } catch (e) {
+    throw new ErroNaWiki(`${arquivo}: não consegui ler o YAML. Depois dos dois-pontos vai um espaço, e texto com dois-pontos no meio ou começado por # precisa de aspas.\n${(e as Error).message}`);
+  }
+}
+
+export function validar<T extends z.ZodType>(esquema: T, dados: unknown, arquivo: string): z.infer<T> {
   const r = esquema.safeParse(dados);
   if (!r.success) throw new ErroNaWiki(`${arquivo}:\n${z.prettifyError(r.error)}`);
   return r.data;
@@ -21,8 +40,8 @@ function validar<T extends z.ZodType>(esquema: T, dados: unknown, arquivo: strin
 
 export function separarCabecalho(texto: string, arquivo: string): [unknown, string] {
   const m = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(texto);
-  if (!m) throw new ErroNaWiki(`${arquivo}: falta a ficha no topo`);
-  return [parse(m[1]!), m[2]!.trim()];
+  if (!m) throw new ErroNaWiki(`${arquivo}: falta a ficha no topo, entre duas linhas com ---`);
+  return [lerYaml(m[1]!, arquivo), m[2]!.trim()];
 }
 
 export class Wiki {
@@ -52,12 +71,15 @@ export class Wiki {
     for (const arquivo of this.#arquivos("**/*.prompt.yml")) {
       this.#arquivosDePrompt.set(basename(arquivo, ".prompt.yml"), arquivo);
     }
+    const [comTxt] = this.#arquivos("**/*.{md,yml}.txt");
+    if (comTxt) throw new ErroNaWiki(`${this.#nome(comTxt)}: tire o .txt do fim do nome; o editor de texto deve ter acrescentado`);
     const posicao = (arquivo: string) => (ordem.indexOf(basename(arquivo, ".md")) + 1) || Infinity;
     const paginas = this.#arquivos("**/*.md").sort((a, b) => posicao(a) - posicao(b) || 0);
     for (const arquivo of paginas) this.#abrir(arquivo);
     this.#conferirSoltos();
     this.#conferirAtos();
     this.#conferirCategorias();
+    this.#conferirLugares();
 
     for (const slug of ordem) this.achar(slug, "ordem.yml");
     for (const alvo of [...Object.values(this.campanha.renomeadas), ...Object.keys(this.campanha.coresPorPai)]) this.achar(alvo, "campanha.yml");
@@ -66,7 +88,8 @@ export class Wiki {
       // Índices e páginas de produção citam todo mundo; não contam como "Aparece em".
       if (p.dados.tipo === "indice" || p.dados.tipo === "producao") continue;
       for (const alvo of p.alvos()) {
-        if (alvo !== p.slug) this.citadaEm.set(alvo, [...(this.citadaEm.get(alvo) ?? []), p.slug]);
+        // O lugar de fora já mostra os de dentro em cartões.
+        if (alvo !== p.slug && !(p instanceof Lugar && p.dados.dentroDe === alvo)) this.citadaEm.set(alvo, [...(this.citadaEm.get(alvo) ?? []), p.slug]);
       }
     }
   }
@@ -75,6 +98,17 @@ export class Wiki {
     const achada = this.paginas.get(slug)?.dados;
     if (!achada) throw new ErroNaWiki(`${de}: link para página que não existe: ${slug}`);
     return achada;
+  }
+
+  /** Os lugares que contêm este, do mais de fora para o mais perto. */
+  foraDe(slug: string): string[] {
+    const p = this.paginas.get(slug), fora = p instanceof Lugar ? p.dados.dentroDe : undefined;
+    return fora ? [...this.foraDe(fora), fora] : [];
+  }
+
+  /** Os lugares que ficam direto dentro deste. */
+  dentroDe(slug: string): string[] {
+    return [...this.paginas.values()].filter((p) => p instanceof Lugar && p.dados.dentroDe === slug).map((p) => p.slug);
   }
 
   /** Prompt de um personagem, missão, lugar ou artefato. */
@@ -99,11 +133,12 @@ export class Wiki {
 
   #abrir(arquivo: string) {
     const slug = basename(arquivo, ".md");
-    if (this.paginas.has(slug)) throw new ErroNaWiki(`slug repetido: ${slug}`);
-    const [bruto, corpo] = separarCabecalho(readFileSync(arquivo, "utf8"), arquivo);
-    if (bruto && typeof bruto === "object" && "nacao" in bruto) throw new ErroNaWiki(`${arquivo}: o campo "nacao" agora se chama "categoria"`);
-    const dados = validar(Cabecalho, bruto, arquivo);
-    const caminho = relative(this.raiz, arquivo).replaceAll(sep, "/");
+    if (this.paginas.has(slug)) throw new ErroNaWiki(`${this.#nome(arquivo)}: já existe outra página com o nome ${slug}`);
+    const caminho = this.#nome(arquivo);
+    if (!/^[\w-]+$/.test(slug)) throw new ErroNaWiki(`${caminho}: no nome do arquivo, use só letras sem acento, números e hífen`);
+    const [bruto, corpo] = separarCabecalho(lerTexto(arquivo), caminho);
+    if (bruto && typeof bruto === "object" && "nacao" in bruto) throw new ErroNaWiki(`${caminho}: o campo "nacao" agora se chama "categoria"`);
+    const dados = validar(Cabecalho, bruto, caminho);
     const prompt = this.prompt(slug);
     const ficha = arquivo.replace(/\.md$/, ".ficha.yml");
     if (dados.tipo === "pessoa") {
@@ -133,7 +168,21 @@ export class Wiki {
     for (const slug of this.#arquivosDePrompt.keys()) this.prompt(slug);
     for (const f of this.#arquivos("**/*.ficha.yml")) {
       const p = this.paginas.get(basename(f, ".ficha.yml"));
-      if (!(p instanceof Personagem || p instanceof Missao)) throw new ErroNaWiki(`${f}: não há personagem ou missão com esse nome`);
+      if (!(p instanceof Personagem || p instanceof Missao)) throw new ErroNaWiki(`${this.#nome(f)}: não há personagem ou missão com esse nome`);
+    }
+  }
+
+  /** `dentroDe` só aponta para outro lugar, e nenhum lugar fica dentro de si mesmo. */
+  #conferirLugares() {
+    for (const p of this.paginas.values()) {
+      if (!(p instanceof Lugar)) continue;
+      const passou = [p.slug];
+      for (let fora = p.dados.dentroDe; fora; fora = (this.paginas.get(fora) as Lugar).dados.dentroDe) {
+        const de = this.paginas.get(passou.at(-1)!)!.arquivo;
+        if (this.achar(fora, de).tipo !== "lugar") throw new ErroNaWiki(`${de}: dentroDe precisa apontar para um lugar, e ${fora} não é um`);
+        if (passou.includes(fora)) throw new ErroNaWiki(`${de}: o lugar fica dentro de si mesmo: ${[...passou, fora].join(" > ")}`);
+        passou.push(fora);
+      }
     }
   }
 
@@ -172,6 +221,10 @@ export class Wiki {
   }
 
   #yml<T extends z.ZodType>(esquema: T, arquivo: string): z.infer<T> {
-    return validar(esquema, parse(readFileSync(arquivo, "utf8")), arquivo);
+    const nome = this.#nome(arquivo);
+    return validar(esquema, lerYaml(lerTexto(arquivo), nome), nome);
   }
+
+  /** O caminho a partir da pasta da campanha, como aparece nos erros e no índice. */
+  #nome(arquivo: string): string { return relative(this.raiz, arquivo).replaceAll(sep, "/"); }
 }

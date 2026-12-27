@@ -56,6 +56,10 @@ export class Missao extends Pagina<Do<"missao">, PromptDeCena> {
 
 /** Um lugar é uma página, e a categoria é o grupo a que ele pertence. */
 export class Lugar extends Pagina<Do<"lugar">, PromptDeCena> {
-  /** Onde fica no mapa da campanha, em porcentagem da imagem. */
+  /** Onde fica no mapa do lugar que o contém ou, sem `dentroDe`, no da campanha. */
   get posicao() { return this.dados.posicao; }
+
+  override alvos(): string[] {
+    return [...new Set([...super.alvos(), ...(this.dados.dentroDe ? [this.dados.dentroDe] : [])])];
+  }
 }

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
-import { cpSync, existsSync, globSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, globSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { test } from "node:test";
 import sharp from "sharp";
 import { parse } from "yaml";
@@ -11,7 +11,7 @@ import { Categoria } from "../modelo/esquemas.ts";
 import { Lugar } from "../modelo/pagina.ts";
 import { PromptDeCena, PromptDeObjeto, PromptDeRetrato } from "../modelo/prompt.ts";
 import { folhaDeEstilo } from "../categorias.ts";
-import { ErroNaWiki, RAIZ } from "../modelo/wiki.ts";
+import { ErroNaWiki, lerTexto, RAIZ } from "../modelo/wiki.ts";
 import avatarLegends from "../sistemas/avatar-legends.ts";
 import dnd5e, { caixasDeVida, comSinal, modificador, proficiencia, xp } from "../sistemas/dnd5e.ts";
 
@@ -23,12 +23,13 @@ const EXEMPLO = join(RAIZ, "exemplo");
 const exemplo = await gerar({ raiz: EXEMPLO });
 
 /** Gera uma cópia do exemplo com arquivos trocados: caminho e texto novo, ou `null` para apagar. */
-async function variante(trocas: Record<string, ((texto: string) => string) | null>, depois?: (pronta: Awaited<ReturnType<typeof gerar>>) => void) {
+async function variante(trocas: Record<string, ((texto: string) => string | Buffer) | null>, depois?: (pronta: Awaited<ReturnType<typeof gerar>>) => void) {
   const raiz = mkdtempSync(join(tmpdir(), "wiki-"));
   try {
     for (const pasta of ["mestre", "jogadores", "retratos"]) cpSync(join(EXEMPLO, pasta), join(raiz, pasta), { recursive: true });
     for (const [caminho, trocar] of Object.entries(trocas)) {
       const arquivo = join(raiz, caminho);
+      mkdirSync(dirname(arquivo), { recursive: true });
       if (trocar) writeFileSync(arquivo, trocar(existsSync(arquivo) ? readFileSync(arquivo, "utf8") : ""));
       else rmSync(arquivo, { recursive: true });
     }
@@ -43,8 +44,7 @@ const CAMPANHA = "mestre/producao/campanha.yml", MAPA = "mestre/producao/grafo.y
 const semInicial = (t: string) => t.replace(/^missaoInicial: .*\n/m, "");
 const MAPA_VAZIO = "{ nos: {}, missoes: {}, personagens: {} }";
 
-/** O que vale para qualquer campanha, conferido na de verdade e na fictícia. */
-/** No exemplo, cada verificação precisa ter o que verificar; a campanha de verdade pode estar no começo. */
+/** O que vale para qualquer campanha, conferido na de verdade e na fictícia. No exemplo, cada verificação precisa ter o que verificar; a campanha de verdade pode estar no começo. */
 for (const [campanha, { w, desenho, paginas }] of [["campanha", await gerar()], ["exemplo", exemplo]] as const) {
   const todas = [...w.paginas.values()];
   const prompts = todas.map((p) => p.prompt);
@@ -353,6 +353,64 @@ test("posição de lugar não aparece no guia dos jogadores nem na wiki", () => 
   const textos = globSync("**/*.{html,css,js,json}", { cwd: saida });
   assert(textos.some((f) => f.startsWith("jogadores")) && textos.some((f) => f.startsWith("mestre")));
   for (const f of textos) assert(!/posicao|37[.,]25|81[.,]5/.test(readFileSync(join(saida, f), "utf8")), f);
+});
+
+test("lugar dentro de outro: caminho, cartões, menu, grafo e fora do guia", async () => {
+  const { w, paginas, desenho } = exemplo;
+  assert.deepEqual(w.foraDe("sala-da-lanterna"), ["vidrana", "torre"]);
+  assert.deepEqual(w.dentroDe("vidrana"), ["torre"]);
+  assert.deepEqual((w.paginas.get("torre") as Lugar).posicao, { x: 62, y: 12 });
+  const de = (slug: string) => paginas.get(`${slug}.html`)!;
+  assert.match(de("sala-da-lanterna"), /<p class="onde">Fica em <a href="vidrana\.html"[^>]*>Vidrana<\/a> › <a href="torre\.html"[^>]*>Torre do farol<\/a><\/p>/);
+  assert(!de("vidrana").includes('class="onde"') && de("vidrana").includes("Dentro de Vidrana"));
+  assert(de("vidrana").includes(desenho.cartao({ slug: "torre" }, "quadros")));
+  assert(!(w.citadaEm.get("vidrana") ?? []).includes("torre"));
+  const menu = de("vidrana").slice(de("vidrana").indexOf('id="menu"'));
+  const em = (t: string) => { const i = menu.indexOf(t); assert(i > 0, t); return i; };
+  assert(em('data-p="vidrana"') < em('data-p="torre" class="chama" style="--nivel:1"'));
+  assert(em('data-p="torre"') < em('data-p="sala-da-lanterna" class="chama" style="--nivel:2"'));
+  assert(paginas.get("grafo.html")!.includes('data-de="torre" data-para="vidrana" class="fraca"'));
+  assert(!/lanterna<|torre do farol/i.test(htmlDoGuia(w)));
+
+  const vidrana = "mestre/lugares/vidrana.md", torre = "mestre/lugares/torre.md";
+  const dentro = (alvo: string) => (t: string) => t.replace("tipo: lugar\n", `tipo: lugar\ndentroDe: ${alvo}\n`);
+  await assert.rejects(variante({ [vidrana]: dentro("vidrana") }), /vidrana\.md: o lugar fica dentro de si mesmo: .*vidrana > vidrana$/);
+  await assert.rejects(variante({ [vidrana]: dentro("sala-da-lanterna") }), /dentro de si mesmo/);
+  await assert.rejects(variante({ [vidrana]: dentro("lugares") }), /vidrana\.md: dentroDe precisa apontar para um lugar, e lugares não é um/);
+  await assert.rejects(variante({ [torre]: (t) => t.replace("dentroDe: vidrana", "dentroDe: sumiu") }), /torre\.md: link para página que não existe: sumiu/);
+  await assert.rejects(variante({ "mestre/pessoas/zulmira-sal.md": (t) => t.replace("atos:", "dentroDe: vidrana\natos:") }), /zulmira-sal\.md:[\s\S]*dentroDe/);
+});
+
+test("imagem nova é reduzida a partir de .png, .jpg ou .webp, e a mensagem de falta diz onde pôr", async () => {
+  const pagina = "mestre/pessoas/zulmira-sal.md", com = (retrato: string) => ({ [pagina]: (t: string) => t.replace("atos:", `retrato: ${retrato}\natos:`) });
+  for (const [ext, pasta] of [["png", "originais/retratos"], ["JPG", "originais/retratos"], ["webp", "originais/retratos"], ["jpeg", "retratos"]] as const) {
+    const imagem = await sharp({ create: { width: 1200, height: 1600, channels: 3, background: "#884422" } }).toFormat(ext === "JPG" ? "jpeg" : ext).toBuffer();
+    const { paginas } = await variante({ ...com("zulmira"), [`${pasta}/zulmira.${ext}`]: () => imagem });
+    assert(paginas.get("zulmira-sal.html")!.includes('src="retratos/zulmira.webp" alt="Dona Zulmira" width="900" height="1200"'), ext);
+  }
+  // A imagem de uma cena toma o lugar do desenho de mesmo nome, mesmo antes de ser reduzida.
+  const cena = await sharp({ create: { width: 3000, height: 2000, channels: 3, background: "#224488" } }).png().toBuffer();
+  const desenhada = { "mestre/lugares/torre.md": (t: string) => t.replace("atos:", "cena: torre\natos:"), "retratos/cenas/torre.svg": () => "<svg id=\"desenho\" xmlns=\"http://www.w3.org/2000/svg\" width=\"40\" height=\"30\"></svg>" };
+  assert((await variante(desenhada)).paginas.get("torre.html")!.includes('<svg id="desenho"'));
+  assert((await variante({ ...desenhada, "originais/retratos/cenas/torre.png": () => cena })).paginas.get("torre.html")!.includes('src="retratos/cenas/torre.webp"'));
+  await assert.rejects(variante(com("zulmira")), /falta a imagem zulmira: ponha zulmira\.png, \.jpg ou \.webp em originais\/retratos/);
+  await assert.rejects(variante(com("zulmira.png")), /escreva só o nome, sem \.png/);
+  await assert.rejects(variante({ ...com("zulmira"), "originais/retratos/zulmira.png": () => "não é imagem" }), /não é uma imagem/);
+});
+
+test("arquivo salvo por editor do Windows vale, e YAML quebrado diz o arquivo", async () => {
+  const pagina = "mestre/pessoas/zulmira-sal.md";
+  const { w } = await variante({ [pagina]: (t) => `\uFEFF${t.replaceAll("\n", "\r\n")}` });
+  assert.equal(w.paginas.get("zulmira-sal")!.dados.titulo, "Dona Zulmira");
+  await assert.rejects(variante({ [pagina]: (t) => t.replace("Dona Zulmira", "Zulmira: a dona") }), (e: Error) => e instanceof ErroNaWiki && /zulmira-sal\.md: não consegui ler o YAML.*aspas/.test(e.message));
+  assert(!lerTexto(join(EXEMPLO, pagina)).includes("\r"));
+});
+
+test("nome de arquivo que nenhum link alcança e elenco sem retrato dizem o que corrigir", async () => {
+  const pagina = () => "---\ntitulo: Nova\ntipo: pessoa\npai: pessoas\nresumo: Uma frase.\n---\n\nTexto.\n";
+  await assert.rejects(variante({ "mestre/pessoas/Dona Ana.md": pagina }), /Dona Ana\.md: no nome do arquivo, use só letras sem acento/);
+  await assert.rejects(variante({ "mestre/pessoas/ana.md.txt": pagina }), /ana\.md\.txt: tire o \.txt/);
+  await assert.rejects(variante({ "mestre/pessoas/ana.md": pagina, "mestre/lugares/torre.md": (t) => t.replace("atos:", "elenco: [ana]\natos:") }), /torre: ana está no elenco, mas não tem retrato/);
 });
 
 test("sistema desconhecido, ou ficha de outro sistema, é recusado", async () => {

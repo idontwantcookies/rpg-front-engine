@@ -42,7 +42,12 @@ export const Cabecalho = z.discriminatedUnion("tipo", [
   }),
   z.strictObject({
     tipo: z.literal("lugar"), ...comum,
-    /** Onde fica no mapa da campanha, em porcentagem da imagem. Pode revelar um lugar secreto: nunca vai para o guia dos jogadores. */
+    /** Página do lugar em que este fica. É a geografia; `pai` continua sendo o índice do menu. */
+    dentroDe: z.string().optional(),
+    /**
+     * Onde fica no mapa, em porcentagem da imagem: no mapa do lugar de `dentroDe` ou, sem ele, no da campanha.
+     * Pode revelar um lugar secreto: nunca vai para o guia dos jogadores.
+     */
     posicao: ponto.optional(),
   }),
   z.strictObject({ tipo: z.literal("sociedade"), ...comum }),
@@ -75,11 +80,15 @@ export const Categoria = z.strictObject({
 });
 export type Categoria = z.infer<typeof Categoria>;
 
+const Porta = z.number().int().min(1024).max(65535);
+
 /** mestre/producao/campanha.yml: o que muda de uma campanha para outra. */
 export const Campanha = z.strictObject({
   nome: z.string(),
   /** Nome sob o qual o navegador guarda o menu e as marcas das fichas. Sem ele, sai do nome da campanha; trocar perde as marcas. */
   chave: z.string().regex(/^[\w-]+$/).optional(),
+  /** Onde `npm run mestre` e `npm run jogador` abrem. Porta ocupada: vale a próxima livre. */
+  portas: z.strictObject({ mestre: Porta, jogador: Porta }).default({ mestre: 8000, jogador: 8010 }),
   /** Sistema de RPG, que define os campos das fichas. */
   sistema: z.enum(Object.keys(SISTEMAS) as NomeDoSistema[]),
   /** Frase da abertura, embaixo do nome. */

@@ -1,24 +1,25 @@
 /**
  * Gera dist/mestre/ (um .html por página, index.html, grafo.html e retratos) e o INDICE.md.
- *   npm run gerar -- [--campanha exemplo] [--retratos originais]
+ *   npm run gerar -- [--campanha exemplo] [--retratos pasta]
  * --campanha é a pasta que tem mestre/, jogadores/ e retratos/; sem ele, é a do repositório.
- * --retratos só é necessário quando uma página usa um retrato que ainda não
- * foi reduzido para a pasta retratos/.
+ * A imagem nova sai de originais/retratos, em .png, .jpg ou .webp, e é reduzida para retratos/.
+ * --retratos aponta para outra pasta de originais.
  */
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { stripTypeScriptTypes } from "node:module";
 import { dirname, join, relative, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { parse } from "yaml";
+import { z } from "zod";
 import { arquivo, endereco, escapar, folha } from "./componentes.ts";
 import { folhaDeEstilo } from "./categorias.ts";
 import { Corpo, paraId } from "./corpo.ts";
-import { gerarGuia } from "./guia.ts";
+import { prepararGuia } from "./guia.ts";
 import { type Grafo, grafoDasMissoes, grafoDasPessoas } from "./grafo.ts";
+import { prepararImagens } from "./imagens.ts";
 import type { Campanha, Borda } from "./modelo/esquemas.ts";
 import { Missao, Pagina, Personagem } from "./modelo/pagina.ts";
 import { PromptDeObjeto, PromptDeRetrato } from "./modelo/prompt.ts";
-import { ErroNaWiki, RAIZ, Wiki } from "./modelo/wiki.ts";
+import { ErroNaWiki, explicar, lerTexto, lerYaml, RAIZ, validar, Wiki } from "./modelo/wiki.ts";
 import type { FichaDeMissao, Linha, Marcas } from "./sistemas/comum.ts";
 
 const BORDAS: Record<Borda, string> = { obrigatoria: "obrigatória", opcional: "opcional", gatilho: "oculta até um gatilho" };
@@ -27,6 +28,8 @@ const semTags = (html: string) => html.replace(/<[^>]+>/g, " ")
   .replace(/&(lt|gt|quot|#39|amp);/g, (_, e: string) => ({ lt: "<", gt: ">", quot: '"', "#39": "'", amp: "&" })[e]!).replace(/\s+/g, " ").trim();
 const ler = (...partes: string[]) => readFileSync(join(...partes), "utf8");
 const CODIGO = import.meta.dirname;
+/** mestre/producao/inicio.yml */
+const Inicio = z.strictObject({ destaques: z.array(z.string()) });
 /** Fundo animado, desenhado por navegador.ts. */
 const canvas = (efeito?: string) => (efeito ? `<canvas data-efeito="${efeito}" aria-hidden="true"></canvas>` : "");
 
@@ -59,14 +62,30 @@ class Desenho extends Corpo {
   }
 
   pagina(p: Pagina): string {
-    const corpo = this.corpo(p);
+    const dentro = this.w.dentroDe(p.slug);
+    const corpo = this.corpo(p) + (dentro.length ? this.secao({ id: "lugares-dentro", titulo: `Dentro de ${escapar(p.dados.titulo)}`, cartoes: dentro.map((slug) => ({ slug })) }) : "");
     const d = p.dados;
     const ficha = Object.entries(d.ficha).map(([k, v]) => `<div><dt>${escapar(k)}</dt><dd>${this.emLinha(v)}</dd></div>`).join("");
     const legenda = d.legenda && d.tipo !== "pessoa" ? `<p class="legenda">${this.emLinha(d.legenda)}</p>` : "";
     return `<article id="${p.slug}" class="${d.tipo} ${d.categoria}"><header><div class="titulo">${this.#efeito(d.categoria)}<div class="placa">`
-      + `${d.pai ? `<p class="pai">${this.link(d.pai)}</p>` : ""}<h1>${escapar(d.titulo)}</h1><p class="resumo">${escapar(d.resumo)}</p>`
+      + `${d.pai ? `<p class="pai">${this.link(d.pai)}</p>` : ""}<h1>${escapar(d.titulo)}</h1><p class="resumo">${escapar(d.resumo)}</p>${this.#ondeFica(p)}`
       + (ficha && `<dl class="ficha">${ficha}</dl>`) + `</div></div>${this.#figura(p)}</header><div class="faixa"></div>`
       + `<div class="corpo">${legenda}${this.#sumario(corpo)}${corpo}${this.#tecnica(p)}${this.#prompt(p)}</div>${this.#ligacoes(p)}</article>`;
+  }
+
+  /** O caminho de lugares até este, do mais de fora para o mais perto. */
+  #ondeFica(p: Pagina): string {
+    const fora = this.w.foraDe(p.slug);
+    return fora.length ? `<p class="onde">Fica em ${fora.map((s) => this.link(s)).join(" › ")}</p>` : "";
+  }
+
+  /** Cada lugar logo depois do que o contém, com a profundidade. O de fora que não está na lista não conta. */
+  #aninhar(paginas: Pagina[]): [p: Pagina, nivel: number][] {
+    const slugs = new Set(paginas.map((p) => p.slug));
+    const fora = (p: Pagina) => this.w.foraDe(p.slug).filter((s) => slugs.has(s));
+    const comDentro = (p: Pagina): [Pagina, number][] =>
+      [[p, fora(p).length], ...paginas.filter((f) => fora(f).at(-1) === p.slug).flatMap(comDentro)];
+    return paginas.filter((p) => !fora(p).length).flatMap(comDentro);
   }
 
   #figura(p: Pagina): string {
@@ -78,8 +97,7 @@ class Desenho extends Corpo {
     if (d.elenco.length) {
       const quadros = d.elenco.map((s) => {
         const { retrato, titulo } = this.w.achar(s);
-        if (!retrato) throw new ErroNaWiki(`${p.slug}: ${s} está no elenco, mas não tem retrato`);
-        return `<figure>${this.link(s, this.imagem(retrato, titulo))}<figcaption>${this.link(s)}</figcaption></figure>`;
+        return `<figure>${this.link(s, this.imagem(retrato!, titulo))}<figcaption>${this.link(s)}</figcaption></figure>`;
       });
       return `<div class="elenco">${quadros.join("")}</div>`;
     }
@@ -131,7 +149,8 @@ class Desenho extends Corpo {
 
   /** Páginas do painel da abertura: personagens, pelo retrato, ou lugares, pela cena. */
   #destaques(): [string, string][] {
-    const { destaques } = parse(ler(this.w.raiz, "mestre/producao/inicio.yml")) as { destaques: string[] };
+    const lista = "mestre/producao/inicio.yml";
+    const { destaques } = validar(Inicio, lerYaml(lerTexto(join(this.w.raiz, lista)), lista), lista);
     return destaques.map((slug) => {
       this.w.achar(slug, "inicio.yml");
       const [imagem] = this.capa(slug);
@@ -148,12 +167,12 @@ class Desenho extends Corpo {
 
   /** Menu lateral, com o grupo da página atual aberto. */
   menu(atual: string): string {
-    const item = (slug: string, texto: string, classe = "") =>
-      `<a href="${slug === "index" ? "index.html" : endereco(slug)}" data-p="${slug}"${classe && ` class="${classe}"`}${slug === atual ? ' aria-current="page"' : ""}>${texto}</a>`;
+    const item = (slug: string, texto: string, classe = "", nivel = 0) =>
+      `<a href="${slug === "index" ? "index.html" : endereco(slug)}" data-p="${slug}"${classe && ` class="${classe}"`}${slug === atual ? ' aria-current="page"' : ""}${nivel ? ` style="--nivel:${nivel}"` : ""}>${texto}</a>`;
     return item("index", "Início") + item("grafo", "Grafo da campanha") + this.#grupos().map(({ titulo, alfabetica, paginas }) => {
       const itens = alfabetica ? paginas.toSorted((a, b) => a.dados.titulo.localeCompare(b.dados.titulo, "pt")) : paginas;
       return `<details${itens.some((p) => p.slug === atual) ? " open" : ""}><summary>${titulo}</summary>`
-        + itens.map((p) => item(p.slug, escapar(p.dados.titulo), p.dados.categoria)).join("") + "</details>";
+        + this.#aninhar(itens).map(([p, nivel]) => item(p.slug, escapar(p.dados.titulo), p.dados.categoria, nivel)).join("") + "</details>";
     }).join("");
   }
 
@@ -245,31 +264,6 @@ function marcas(slug: string): Marcas {
   };
 }
 
-/** Reduz os retratos que faltam e devolve a largura e a altura de todos. */
-async function prepararRetratos(raiz: string, nomes: string[], fonte?: string): Promise<Map<string, [number, number]>> {
-  const { default: sharp } = await import("sharp");
-  const medidas = new Map<string, [number, number]>();
-  const medir = async (nome: string, caminho: string) => {
-    const { width, height } = await sharp(caminho).metadata().catch(() => {
-      throw new ErroNaWiki(`${caminho} não é uma imagem; se ela vem do Git LFS, rode git lfs pull`);
-    });
-    medidas.set(nome, [width, height]);
-  };
-  for (const nome of nomes) {
-    const destino = join(raiz, "retratos", arquivo(nome));
-    if (existsSync(destino)) { await medir(nome, destino); continue; }
-    const original = fonte && join(fonte, `${nome}.png`);
-    if (!original || !existsSync(original)) {
-      throw new ErroNaWiki(`falta o retrato ${nome}; rode com --retratos apontando para os originais`);
-    }
-    mkdirSync(dirname(destino), { recursive: true });
-    const largura = nome.startsWith("cenas/") ? 1536 : nome.startsWith("anteriores/") ? 600 : 900;
-    await sharp(original).resize(largura, 1200, { fit: "inside", withoutEnlargement: true }).webp({ quality: 82 }).toFile(destino);
-    await medir(nome, destino);
-  }
-  return medidas;
-}
-
 function indice(w: Wiki): string {
   const linhas = [...w.paginas.values()].map((p) => {
     const extras = [p.prompt && "prompt", (p instanceof Personagem || p instanceof Missao) && p.fichaTecnica && "ficha"].filter(Boolean);
@@ -284,7 +278,7 @@ export async function gerar({ raiz = RAIZ, fonte }: { raiz?: string; fonte?: str
   const previas = new Desenho(w, new Map()).previas();
   const noTexto = [...w.paginas.values()].flatMap((p) => [...p.corpo.matchAll(/\(\/retratos\/(.+?)\.webp\)/g)].map((m) => m[1]!));
   const retratos = [...new Set([...Object.values(previas).flatMap((p) => p.i), ...noTexto])];
-  const desenho = new Desenho(w, await prepararRetratos(raiz, retratos, fonte));
+  const desenho = new Desenho(w, await prepararImagens(raiz, retratos, fonte));
 
   const modelo = ler(CODIGO, "modelo.html");
   const { nome, chave = paraId(nome), busca, renomeadas } = w.campanha;
@@ -329,8 +323,8 @@ export async function gerar({ raiz = RAIZ, fonte }: { raiz?: string; fonte?: str
 if (import.meta.main) {
   const { values } = parseArgs({ options: { campanha: { type: "string" }, retratos: { type: "string" } } });
   const raiz = values.campanha ? resolve(values.campanha) : RAIZ;
-  const { w } = await gerar({ raiz, fonte: values.retratos });
-  gerarGuia(w);
+  const { w } = await gerar({ raiz, fonte: values.retratos }).then(async (pronta) => (await prepararGuia(pronta.w, values.retratos), pronta))
+    .catch((e) => { console.error(explicar(e)); process.exit(1); });
   const dist = relative(process.cwd(), join(raiz, "dist")).replaceAll("\\", "/");
   console.log(`${w.paginas.size} páginas em ${dist}/mestre. Guia dos jogadores em ${dist}/jogadores`);
 }

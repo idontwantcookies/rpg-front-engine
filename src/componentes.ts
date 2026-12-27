@@ -4,8 +4,9 @@
  */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { temImagem } from "./imagens.ts";
 import { LINK, type Pagina } from "./modelo/pagina.ts";
-import type { Wiki } from "./modelo/wiki.ts";
+import { ErroNaWiki, type Wiki } from "./modelo/wiki.ts";
 
 export const escapar = (t: string | number) =>
   String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -91,15 +92,15 @@ export class Componentes {
     return `<img src="retratos/${arquivo(nome)}" alt="${escapar(alt)}"${this.tamanho(nome)} loading="lazy">`;
   }
 
-  /** Cena desenhada (.svg) ou imagem pronta (.webp) em retratos/cenas. */
+  /** Cena desenhada (.svg) em retratos/cenas ou, se houver, a imagem, que tem prioridade. */
   cena(p: Pagina): string {
     const nome = this.#nomeDaCena(p.dados.cena!);
     return nome.endsWith(".svg") ? readFileSync(join(this.w.raiz, "retratos", nome), "utf8") : this.imagem(nome, p.dados.legenda ?? p.dados.titulo);
   }
 
   #nomeDaCena(cena: string): string {
-    const nome = `cenas/${cena}`, em = join(this.w.raiz, "retratos", nome);
-    return !existsSync(`${em}.webp`) && existsSync(`${em}.svg`) ? `${nome}.svg` : nome;
+    const nome = `cenas/${cena}`;
+    return !temImagem(this.w.raiz, nome) && existsSync(join(this.w.raiz, "retratos", `${nome}.svg`)) ? `${nome}.svg` : nome;
   }
 
   /** Imagens que representam uma página: o retrato, a cena, quem aparece nela ou, nos índices, quem ela cita. */
@@ -108,7 +109,11 @@ export class Componentes {
     const { retrato, cena, elenco } = p.dados;
     if (retrato) return [retrato];
     if (cena) return [this.#nomeDaCena(cena)];
-    if (elenco.length) return elenco.map((s) => this.w.achar(s).retrato!);
+    if (elenco.length) return elenco.map((s) => {
+      const { retrato: imagem } = this.w.achar(s);
+      if (!imagem) throw new ErroNaWiki(`${slug}: ${s} está no elenco, mas não tem retrato`);
+      return imagem;
+    });
     return this.citadas(p).map(([, imagem]) => imagem);
   }
 

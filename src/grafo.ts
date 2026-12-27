@@ -155,6 +155,8 @@ export function grafoDasPessoas(w: Wiki, mapa: MapaDeMissoes): Grafo {
   for (const p of w.paginas.values()) {
     if (p.dados.tipo !== "sociedade" && p.dados.tipo !== "lugar") continue;
     for (const s of p.dados.elenco) if (!par(p.slug, s)) arestas.push({ de: s, para: p.slug, fraca: true });
+    const fora = p.dados.tipo === "lugar" && p.dados.dentroDe;
+    if (fora && !par(p.slug, fora)) arestas.push({ de: p.slug, para: fora, fraca: true });
   }
   const porId = new Map(nos.map((n) => [n.id, n]));
   const uteis = arestas.filter((a) => porId.has(a.de) && porId.has(a.para));

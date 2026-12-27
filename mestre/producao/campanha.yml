@@ -2,6 +2,8 @@
 nome: A Maldição de Strahd
 # Nome sob o qual o navegador guarda as marcas das fichas. Trocar apaga as marcas já feitas.
 chave: maldicao-de-strahd
+# Onde `npm run mestre` e `npm run jogador` abrem. As marcas das fichas ficam guardadas por endereço: em outra porta, começam vazias.
+portas: { mestre: 8001, jogador: 8011 }
 # Um dos sistemas de src/sistemas/: dnd5e ou avatar-legends.
 sistema: dnd5e
 abertura: A névoa se fecha atrás de vocês, e a estrada só segue em uma direção.

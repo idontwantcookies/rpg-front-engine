@@ -15,7 +15,7 @@ A vila parou de esperar ajuda. Quase ninguém abre a porta, e quem abre fala bai
 | --- | --- |
 | Taverna | [[ismark-kolyanovich]], à procura de alguém que o ajude |
 | Casa do burgomestre | [[ireena-kolyana]] e um enterro que ninguém quis fazer |
-| Igreja | Um padre que reza sem parar, e um motivo preso no porão |
+| [[igreja-da-vila|Igreja]] | Um padre que reza sem parar, e um motivo preso no porão |
 | Mercearia | Tudo custa muito mais do que vale |
 
 ## O que o grupo aprende aqui
