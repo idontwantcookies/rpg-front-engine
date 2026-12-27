@@ -60,10 +60,13 @@ export class Corpo extends Componentes {
   /** Percorre os blocos do texto e troca os que têm um componente próprio. */
   #blocos(p: Pagina, todos: Token[]): string {
     const blocos = todos.filter((t) => t.type !== "space");
-    let html = "", nivel = 2;
+    let html = "", nivel = 2, secao = "";
     for (let i = 0; i < blocos.length; i++) {
       const t = blocos[i]!, seguinte = blocos[i + 1];
-      if (t.type === "heading") nivel = Math.min((t as Tokens.Heading).depth + 1, 4);
+      if (t.type === "heading") {
+        nivel = Math.min((t as Tokens.Heading).depth + 1, 4);
+        secao = (t as Tokens.Heading).text;
+      }
       if (t.type === "paragraph" && t.raw.trim() === "Páginas desta seção:" && seguinte?.type === "list") {
         const secoes = this.#secoes(seguinte as Tokens.List, nivel);
         if (secoes) {
@@ -83,7 +86,7 @@ export class Corpo extends Componentes {
         const tecnicas = this.#ehTecnicas(seguinte) ? seguinte : undefined;
         const ficha = this.#ficha(t as Tokens.Table, tecnicas);
         if (ficha && tecnicas) i++;
-        html += ficha ?? this.#tabela(p, t as Tokens.Table) ?? this.#larga(t as Tokens.Table);
+        html += ficha ?? this.#comSegredo(t as Tokens.Table, secao) ?? this.#tabela(p, t as Tokens.Table) ?? this.#larga(t as Tokens.Table);
       } else html += marked.parser([t]);
     }
     return html;
@@ -167,6 +170,21 @@ export class Corpo extends Componentes {
     const linhas = t.rows.map(([k, v]): [string, string] => [inline(k!.text), inline(v!.text)]);
     if (tecnicas) linhas.push(["Técnicas", tecnicas.rows.map(([nome, efeito]) => `<b>${inline(nome!.text)}</b>: ${inline(efeito!.text)}`).join("<br>")]);
     return folha("<h3>Ficha</h3>", linhas);
+  }
+
+  /**
+   * Tabela com a coluna "Só para o mestre" vira fichas de texto, de qualquer tamanho: uma parte por coluna,
+   * sem as células vazias. O que vem entre parênteses no fim do nome vira o selo, e a seção com o nome
+   * de uma categoria dá a cor, como no guia dos jogadores.
+   */
+  #comSegredo(t: Tokens.Table, secao: string): string | undefined {
+    if (!t.header.some((c) => c.text === "Só para o mestre")) return undefined;
+    const categoria = this.w.campanha.categorias.find((c) => c.nome === secao)?.id;
+    return fichasDeTexto(t.rows.map((linha) => {
+      const [, nome, selo] = /^(.*?)(?: \(([^()]*)\))?$/.exec(inline(linha[0]!.text))!;
+      const partes = linha.slice(1).map((c, i) => ({ titulo: inline(t.header[i + 1]!.text), html: inline(c.text) }));
+      return { nome: nome!, selo: selo?.replace(/^\p{L}/u, (l) => l.toUpperCase()), categoria, partes: partes.filter((p) => p.html) };
+    }));
   }
 
   /** Tabela em que toda linha começa por uma página vira cartões; a longa, de nome e texto, vira fichas. */

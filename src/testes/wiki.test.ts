@@ -232,6 +232,16 @@ test("cartão, cena e busca do exemplo, página por página", () => {
   assert(!desenho.textos()["pessoas"]!.includes(resumo));
 });
 
+test("tabela com a coluna Só para o mestre vira fichas, com selo, cor da seção e sem célula vazia", async () => {
+  const { nome, id } = exemplo.w.campanha.categorias[0]!;
+  const tabela = `\n\n## ${nome}\n\n| Grupo | O que se sabe | Só para o mestre |\n| --- | --- | --- |\n| Remadores (proposta) | Remam | Mentem |\n| Faroleiros | Vigiam | |\n`;
+  await variante({ "mestre/sociedades/guilda-dos-relojoeiros.md": (t) => t + tabela }, ({ paginas }) => {
+    const html = paginas.get("guilda-dos-relojoeiros.html")!;
+    assert(html.includes(`<article class="${id}"><h4>Remadores<small>Proposta</small></h4><p><b>O que se sabe</b>Remam</p><p><b>Só para o mestre</b>Mentem</p></article>`));
+    assert(html.includes(`<article class="${id}"><h4>Faroleiros</h4><p><b>O que se sabe</b>Vigiam</p></article>`));
+  });
+});
+
 test("nome, atos, grupos e endereços antigos vêm de campanha.yml", () => {
   const { w, paginas } = exemplo;
   const inicio = paginas.get("index.html")!, grafo = paginas.get("grafo.html")!;

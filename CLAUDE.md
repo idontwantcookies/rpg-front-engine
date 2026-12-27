@@ -33,6 +33,7 @@ Leia `INDICE.md` primeiro (caminho, resumo e ligações de cada página) e abra 
   - lista em que todo item começa por `[[página]]` vira cartões;
   - tabela cuja primeira coluna é sempre `[[página]]` vira cartões com os dados;
   - tabela de duas colunas com oito linhas ou mais vira fichas de texto;
+  - tabela com a coluna `Só para o mestre` também, com uma parte por coluna, e `(proposta)` no fim do nome vira selo;
   - `- **Suporte: [[página]].** texto` ganha o retrato, se houver;
   - `- **Rótulo (proposta):** texto` vira uma lista de termos com o selo.
 - Imagem nova: o original em `originais/retratos` (cena em `originais/retratos/cenas`), em .png, .jpg ou .webp, com o nome usado em `retrato` ou `cena`; a geração reduz. Para trocar, apague antes a de `retratos/`.
